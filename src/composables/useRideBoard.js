@@ -67,6 +67,22 @@ export function useRideBoard() {
     saveApplicant(applicant);
   }
 
+  const approveError = ref('');
+
+  function handleApprove(applicationId) {
+    const result = repository.approveApplication(applicationId);
+    if (result.ok) {
+      refresh(result.state);
+      approveError.value = '';
+    } else {
+      approveError.value = result.reason;
+    }
+  }
+
+  function clearApproveError() {
+    approveError.value = '';
+  }
+
   return {
     filters,
     rides,
@@ -76,6 +92,7 @@ export function useRideBoard() {
     leaderboard,
     currentApplicant,
     myApplications,
+    approveError,
     setCurrentApplicant,
     addRide: (payload) => refresh(repository.addRide(payload)),
     addReview: (rideId, review) => refresh(repository.addReview(rideId, review)),
@@ -88,7 +105,8 @@ export function useRideBoard() {
       }
       refresh(nextState);
     },
-    approveApplication: (applicationId) => refresh(repository.approveApplication(applicationId)),
+    approveApplication: handleApprove,
+    clearApproveError,
     rejectApplication: (applicationId, reason) => refresh(repository.rejectApplication(applicationId, reason)),
     getApplicationsByRideId: (rideId) => repository.getApplicationsByRideId(rideId),
     getApplicationsByPublisherId: (publisherId) => repository.getApplicationsByPublisherId(publisherId),

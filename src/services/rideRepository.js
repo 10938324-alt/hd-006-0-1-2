@@ -161,7 +161,15 @@ export function createRideRepository() {
 
   function approveApplication(applicationId) {
     const application = state.applications.find((app) => app.id === applicationId);
-    if (!application) return state;
+    if (!application) return { ok: false, reason: '申请不存在' };
+
+    const ride = state.rides.find((r) => r.id === application.rideId);
+    if (!ride) return { ok: false, reason: '拼车不存在' };
+
+    const approvedCount = countApprovedByRide(state.applications, ride.id);
+    if (approvedCount >= ride.seatCount) {
+      return { ok: false, reason: '该拼车已无剩余座位，无法通过此申请' };
+    }
 
     const nextApplications = state.applications.map((app) =>
       app.id === applicationId
@@ -175,11 +183,7 @@ export function createRideRepository() {
 
     const nextRides = refreshRideSeatStatus(state.rides, nextApplications);
 
-    return persist({
-      ...state,
-      applications: nextApplications,
-      rides: nextRides,
-    });
+    return { ok: true, state: persist({ ...state, applications: nextApplications, rides: nextRides }) };
   }
 
   function rejectApplication(applicationId, reason) {

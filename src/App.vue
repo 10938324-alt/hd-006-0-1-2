@@ -18,9 +18,11 @@
           :applications="publisherApplications"
           :rides="rides"
           :publisher-name="currentPublisher"
+          :approve-error="approveError"
           @approve="handleApprove"
           @reject="handleReject"
           @set-publisher="handleSetPublisher"
+          @clear-approve-error="clearApproveError"
         />
         <MyApplications
           :applications="myApplications"
@@ -92,11 +94,13 @@ const {
   leaderboard,
   currentApplicant,
   myApplications,
+  approveError,
   addRide,
   addReview,
   updateRideStatus,
   submitApplication,
   approveApplication,
+  clearApproveError,
   rejectApplication,
 } = useRideBoard();
 

@@ -27,7 +27,12 @@
       暂无收到的申请。
     </div>
 
-    <div v-else class="application-list">
+    <div v-if="approveError" class="approve-error-banner">
+      <span>{{ approveError }}</span>
+      <button class="ghost-button error-dismiss-btn" type="button" @click="dismissError">知道了</button>
+    </div>
+
+    <div v-if="publisherName && applications.length" class="application-list">
       <article
         v-for="app in applications"
         :key="app.id"
@@ -101,9 +106,13 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  approveError: {
+    type: String,
+    default: '',
+  },
 });
 
-const emit = defineEmits(['approve', 'reject', 'set-publisher']);
+const emit = defineEmits(['approve', 'reject', 'set-publisher', 'clear-approve-error']);
 
 const inputName = ref('');
 const rejectDialogVisible = ref(false);
@@ -131,6 +140,10 @@ function clearPublisher() {
 
 function handleApprove(appId) {
   emit('approve', appId);
+}
+
+function dismissError() {
+  emit('clear-approve-error');
 }
 
 function openRejectDialog(appId) {
