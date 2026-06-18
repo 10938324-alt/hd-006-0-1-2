@@ -50,9 +50,11 @@ const props = defineProps({
 
 defineEmits(['select']);
 
-const seatLabel = computed(() => (
-  props.ride.seatMode === 'available'
-    ? `余 ${props.ride.seatCount} 座`
-    : `需 ${props.ride.seatCount} 座`
-));
+const seatLabel = computed(() => {
+  if (props.ride.seatMode === 'available') {
+    const remaining = props.ride.remainingSeat ?? props.ride.seatCount;
+    return `余 ${remaining} 座`;
+  }
+  return `需 ${props.ride.seatCount} 座`;
+});
 </script>

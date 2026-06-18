@@ -14,6 +14,19 @@
     <div class="workspace">
       <aside class="sidebar">
         <RideForm @submit="handleAddRide" />
+        <ApplicationManager
+          :applications="publisherApplications"
+          :rides="rides"
+          :publisher-name="currentPublisher"
+          @approve="handleApprove"
+          @reject="handleReject"
+          @set-publisher="handleSetPublisher"
+        />
+        <MyApplications
+          :applications="myApplications"
+          :rides="rides"
+          :current-applicant="currentApplicant"
+        />
         <LeaderboardPanel :profiles="leaderboard" />
       </aside>
 
@@ -48,16 +61,21 @@
       v-if="selectedRide"
       :ride="selectedRide"
       :profile="getProfile(selectedRide.publisherId)"
+      :applications="applications"
+      :current-applicant="currentApplicant"
       @close="selectedRideId = ''"
       @review="handleAddReview"
       @status-change="handleStatusChange"
+      @apply="handleSubmitApplication"
     />
   </main>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import ApplicationManager from './components/ApplicationManager.vue';
 import LeaderboardPanel from './components/LeaderboardPanel.vue';
+import MyApplications from './components/MyApplications.vue';
 import RideCard from './components/RideCard.vue';
 import RideDetailModal from './components/RideDetailModal.vue';
 import RideFilters from './components/RideFilters.vue';
@@ -68,16 +86,32 @@ import { useRideBoard } from './composables/useRideBoard';
 const {
   filters,
   rides,
+  applications,
   filteredRides,
   profiles,
   leaderboard,
+  currentApplicant,
+  myApplications,
   addRide,
   addReview,
   updateRideStatus,
+  submitApplication,
+  approveApplication,
+  rejectApplication,
 } = useRideBoard();
 
 const selectedRideId = ref('');
 const selectedRide = computed(() => rides.value.find((ride) => ride.id === selectedRideId.value));
+
+const currentPublisher = ref('');
+const publisherApplications = computed(() => {
+  if (!currentPublisher.value) return [];
+  const publisherRides = rides.value.filter(
+    (ride) => ride.publisherName === currentPublisher.value
+  );
+  const publisherIds = publisherRides.map((r) => r.publisherId);
+  return applications.value.filter((app) => publisherIds.includes(app.publisherId));
+});
 
 function getProfile(profileId) {
   return profiles.value.find((profile) => profile.id === profileId) ?? {
@@ -101,5 +135,21 @@ function handleAddReview(rideId, review) {
 
 function handleStatusChange(rideId, status) {
   updateRideStatus(rideId, status);
+}
+
+function handleSubmitApplication(rideId, form) {
+  submitApplication(rideId, form);
+}
+
+function handleSetPublisher(name) {
+  currentPublisher.value = name;
+}
+
+function handleApprove(appId) {
+  approveApplication(appId);
+}
+
+function handleReject(appId, reason) {
+  rejectApplication(appId, reason);
 }
 </script>

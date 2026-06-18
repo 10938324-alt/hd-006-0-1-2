@@ -1,4 +1,4 @@
-import { defaultState } from './seedData';
+import { APPLICATION_STATUS, defaultState } from './seedData';
 import { loadState, saveState } from './storage';
 import { getAverageRating, getCreditScore, getPositiveRate, getRankingScore } from '../utils/scoring';
 
@@ -6,8 +6,35 @@ function createId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
 
+function countApprovedByRide(applications, rideId) {
+  return applications.filter(
+    (app) => app.rideId === rideId && app.status === APPLICATION_STATUS.APPROVED
+  ).length;
+}
+
+function refreshRideSeatStatus(rides, applications) {
+  return rides.map((ride) => {
+    const approvedCount = countApprovedByRide(applications, ride.id);
+    const remaining = ride.seatCount - approvedCount;
+    let status = ride.status;
+
+    if (remaining <= 0 && ride.status === '招募中') {
+      status = '已满员';
+    } else if (remaining > 0 && ride.status === '已满员') {
+      status = '招募中';
+    }
+
+    return { ...ride, remainingSeat: remaining, status };
+  });
+}
+
 export function createRideRepository() {
   let state = loadState(defaultState);
+  state = {
+    ...state,
+    rides: refreshRideSeatStatus(state.rides, state.applications),
+  };
+  saveState(state);
 
   function persist(nextState) {
     state = nextState;
@@ -108,11 +135,97 @@ export function createRideRepository() {
     }));
   }
 
+  function submitApplication(rideId, payload) {
+    const ride = state.rides.find((r) => r.id === rideId);
+    if (!ride) return state;
+
+    const application = {
+      id: createId('app'),
+      rideId,
+      publisherId: ride.publisherId,
+      applicantId: createId('user'),
+      applicantName: payload.applicantName.trim(),
+      applicantContact: payload.applicantContact.trim(),
+      message: payload.message.trim(),
+      status: APPLICATION_STATUS.PENDING,
+      rejectReason: '',
+      createdAt: new Date().toISOString(),
+      reviewedAt: null,
+    };
+
+    return persist({
+      ...state,
+      applications: [application, ...state.applications],
+    });
+  }
+
+  function approveApplication(applicationId) {
+    const application = state.applications.find((app) => app.id === applicationId);
+    if (!application) return state;
+
+    const nextApplications = state.applications.map((app) =>
+      app.id === applicationId
+        ? {
+            ...app,
+            status: APPLICATION_STATUS.APPROVED,
+            reviewedAt: new Date().toISOString(),
+          }
+        : app
+    );
+
+    const nextRides = refreshRideSeatStatus(state.rides, nextApplications);
+
+    return persist({
+      ...state,
+      applications: nextApplications,
+      rides: nextRides,
+    });
+  }
+
+  function rejectApplication(applicationId, reason) {
+    const nextApplications = state.applications.map((app) =>
+      app.id === applicationId
+        ? {
+            ...app,
+            status: APPLICATION_STATUS.REJECTED,
+            rejectReason: reason.trim(),
+            reviewedAt: new Date().toISOString(),
+          }
+        : app
+    );
+
+    const nextRides = refreshRideSeatStatus(state.rides, nextApplications);
+
+    return persist({
+      ...state,
+      applications: nextApplications,
+      rides: nextRides,
+    });
+  }
+
+  function getApplicationsByRideId(rideId) {
+    return state.applications.filter((app) => app.rideId === rideId);
+  }
+
+  function getApplicationsByPublisherId(publisherId) {
+    return state.applications.filter((app) => app.publisherId === publisherId);
+  }
+
+  function getApplicationsByApplicantId(applicantId) {
+    return state.applications.filter((app) => app.applicantId === applicantId);
+  }
+
   return {
     getState,
     addRide,
     addReview,
     updateRideStatus,
     getProfiles,
+    submitApplication,
+    approveApplication,
+    rejectApplication,
+    getApplicationsByRideId,
+    getApplicationsByPublisherId,
+    getApplicationsByApplicantId,
   };
 }

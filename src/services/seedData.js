@@ -3,6 +3,12 @@ const hours = 60 * 60 * 1000;
 
 export const eventTags = ['音乐节', '马拉松', '爬山', '露营', '展会', '球赛', '漫展'];
 
+export const APPLICATION_STATUS = {
+  PENDING: '待审核',
+  APPROVED: '已通过',
+  REJECTED: '已拒绝',
+};
+
 export const defaultState = {
   rides: [
     {
@@ -82,6 +88,47 @@ export const defaultState = {
         },
       ],
       createdAt: new Date(now - 20 * hours).toISOString(),
+    },
+  ],
+  applications: [
+    {
+      id: 'app-001',
+      rideId: 'ride-001',
+      publisherId: 'user-chen',
+      applicantId: 'user-xiaoqiu',
+      applicantName: '小秋',
+      applicantContact: '微信 xiaoqiu123',
+      message: '两个人一起，带一个登山包，在临平南上车可以吗？',
+      status: '待审核',
+      rejectReason: '',
+      createdAt: new Date(now - 2 * hours).toISOString(),
+      reviewedAt: null,
+    },
+    {
+      id: 'app-002',
+      rideId: 'ride-001',
+      publisherId: 'user-chen',
+      applicantId: 'user-ming',
+      applicantName: '阿明',
+      applicantContact: '手机号 13900002222',
+      message: '一人出发，不带宠物，准时到达。',
+      status: '已通过',
+      rejectReason: '',
+      createdAt: new Date(now - 6 * hours).toISOString(),
+      reviewedAt: new Date(now - 5 * hours).toISOString(),
+    },
+    {
+      id: 'app-003',
+      rideId: 'ride-002',
+      publisherId: 'user-lin',
+      applicantId: 'user-fei',
+      applicantName: '飞哥',
+      applicantContact: '微信 feige-music',
+      message: '我有车，可以带你们俩，车上还能放装备。',
+      status: '待审核',
+      rejectReason: '',
+      createdAt: new Date(now - 1 * hours).toISOString(),
+      reviewedAt: null,
     },
   ],
 };

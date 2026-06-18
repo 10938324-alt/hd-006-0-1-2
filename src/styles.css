@@ -598,3 +598,262 @@ dd {
     padding: 18px;
   }
 }
+
+.remaining-seat {
+  color: #d26233;
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.apply-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(23, 33, 31, 0.1);
+}
+
+.apply-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.apply-form .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.application-status-card {
+  margin-top: 14px;
+  padding: 16px;
+  background: #f7faf8;
+  border-radius: 8px;
+  border-left: 4px solid #1f6f60;
+}
+
+.application-status-card[data-status="待审核"] {
+  border-left-color: #d26233;
+}
+
+.application-status-card[data-status="已拒绝"] {
+  border-left-color: #c0392b;
+}
+
+.application-status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.app-status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: #1f6f60;
+  background: rgba(31, 111, 96, 0.1);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.app-status-badge[data-status="待审核"] {
+  color: #d26233;
+  background: rgba(210, 98, 51, 0.12);
+}
+
+.app-status-badge[data-status="已拒绝"] {
+  color: #c0392b;
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.app-time {
+  color: #66736f;
+  font-size: 0.8rem;
+}
+
+.app-message {
+  margin: 6px 0 0;
+  color: #33423e;
+  line-height: 1.6;
+}
+
+.reject-reason {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  border-radius: 6px;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+.reject-reason strong {
+  color: #c0392b;
+}
+
+.approved-contact {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(31, 111, 96, 0.08);
+  border-radius: 6px;
+  color: #1f6f60;
+  font-size: 0.9rem;
+}
+
+.approved-contact strong {
+  color: #1f6f60;
+}
+
+.application-manager,
+.my-applications {
+  display: grid;
+  gap: 14px;
+}
+
+.publisher-setup {
+  display: grid;
+  gap: 10px;
+}
+
+.publisher-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: #f7faf8;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #52615d;
+}
+
+.publisher-info strong {
+  color: #17211f;
+}
+
+.application-list {
+  display: grid;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.application-item {
+  padding: 14px;
+  background: #f7faf8;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 33, 31, 0.06);
+}
+
+.application-item[data-status="已通过"] {
+  border-left: 3px solid #1f6f60;
+}
+
+.application-item[data-status="待审核"] {
+  border-left: 3px solid #d26233;
+}
+
+.application-item[data-status="已拒绝"] {
+  border-left: 3px solid #c0392b;
+  opacity: 0.85;
+}
+
+.app-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.app-item-header > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-ride-title {
+  font-weight: 700;
+  color: #17211f;
+  font-size: 0.92rem;
+}
+
+.app-applicant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.app-applicant strong {
+  color: #17211f;
+}
+
+.app-contact {
+  color: #66736f;
+  font-size: 0.85rem;
+}
+
+.app-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.app-actions .approve-btn {
+  flex: 1;
+  background: #1f6f60;
+}
+
+.app-actions .reject-btn {
+  flex: 1;
+  color: #c0392b;
+  border-color: rgba(192, 57, 43, 0.3);
+}
+
+.reject-dialog {
+  width: min(440px, 100%);
+  max-height: none;
+}
+
+.reject-dialog h3 {
+  margin-bottom: 14px;
+}
+
+.reject-dialog label {
+  margin-bottom: 14px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.applicant-hint {
+  padding: 12px;
+  background: #f7faf8;
+  border-radius: 6px;
+  color: #66736f;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.applicant-hint p {
+  margin: 0;
+}
+
+.empty-small {
+  padding: 14px;
+  text-align: center;
+  color: #66736f;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .apply-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
