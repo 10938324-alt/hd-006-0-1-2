@@ -15,7 +15,7 @@ function countApprovedByRide(applications, rideId) {
 function refreshRideSeatStatus(rides, applications) {
   return rides.map((ride) => {
     const approvedCount = countApprovedByRide(applications, ride.id);
-    const remaining = ride.seatCount - approvedCount;
+    const remaining = Math.max(0, ride.seatCount - approvedCount);
     let status = ride.status;
 
     if (remaining <= 0 && ride.status === '招募中') {
